@@ -1,37 +1,9 @@
-# Blog Publishing Platform (BPP)
-Academic prototype using Flask, Jinja, HTML/CSS/JS and SQLite. Python 3.10+.
+# The Daily Quill — Render + Supabase
 
-## Windows setup
-Open this folder in VS Code. In its terminal run:
-```
-py -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-.venv\Scripts\python.exe app.py
-```
-Open http://127.0.0.1:5000. Database and sample records are created automatically.
-Demo accounts: writer, reader, admin; all use `Demo1234!`. These are public demo credentials; do not expose this prototype to the internet unchanged.
+Local: install requirements, run `python app.py`, open http://127.0.0.1:5000. SQLite and local uploads are used when DATABASE_URL is absent. Default local demo password: Demo1234!.
 
-## Demonstration
-1. Login as writer. Create a draft with title, content, category, tag and optional image. Edit it, publish it and view it on Explore. Create and delete a second draft.
-2. Logout and login as reader. Search by title, author, keyword or tag. Open the post, like it, add a comment, follow the author via their profile, and edit your own profile.
-3. Login as writer. Hide/show and delete comments on your own post.
-4. Login as admin. Add, rename and remove a category and tag. Register a disposable account and deactivate, activate and remove it. View counts, comments and activity logs.
-5. Verify drafts are absent from public search and that another user cannot edit a writer's post. Restart the server and verify saved data persists.
+Online: create a fresh Supabase project. In Connect choose Session pooler (IPv4), copy the PostgreSQL URI, replace the password placeholder with your URL-encoded database password. Create a public Storage bucket named `quill-images` (public reads only; no public write policies). In project API keys copy the legacy service_role key, not anon. Keep it server-side only. Copy the project URL.
 
-## DFD mapping
-D1: users, follows. D2: posts, comments, likes. D3: terms, post_tags. D4: logs. All are logical stores in one relational SQLite database.
+Render environment: DATABASE_URL, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SECRET_KEY, BPP_DEMO_PASSWORD. Set all before deploying. Build: `pip install -r requirements.txt`. Start: `gunicorn --workers 1 --bind 0.0.0.0:$PORT app:app`. Tables are initialized in quill_private schema; do not expose this schema through the Data API. Images are public by design, including draft images if their URL is known. Old image objects are not automatically deleted. Initial admin/writer/reader accounts share BPP_DEMO_PASSWORD; change each password before public use. Existing SQLite or Neon data is not migrated. Back up database and bucket periodically. Never commit credentials or database files.
 
-## Scope and limitations
-All 15 numbered SRS features have code paths. Email delivery, production HTTPS, scheduled backups, formal performance/availability testing and multi-image posts are not implemented. Image upload checks extension and request size, not actual file content. Local academic demo only. Reports are counts and recent activity, not date-filtered exports. SQLite replaces the example MySQL/PostgreSQL server. Registration and login are included despite being optional. Browser testing is still required.
-
-## GitHub submission
-Create a new empty public repository named BPP on GitHub. From this folder:
-```
-git init
-git add .
-git commit -m "Initial BPP prototype"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/BPP.git
-git push -u origin main
-```
-Replace YOUR_USERNAME with your actual username. Copy the repository URL into BPP.txt and submit that text file. GitHub stores source code; GitHub Pages cannot execute Flask. Run locally for the demonstration.
+Upload app.py, requirements.txt, README.md and templates/page.html to existing GitHub repository; keep other files. Verify registration, login, password change, image upload, and persistence after redeploy. Live cloud testing requires your credentials and is not included.
